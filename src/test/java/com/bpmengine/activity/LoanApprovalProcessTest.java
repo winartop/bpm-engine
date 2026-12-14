@@ -20,35 +20,35 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 /** Runs the real BPMN on an in-memory engine; only the delegate is a mock. */
 class LoanApprovalProcessTest {
 
-    @RegisterExtension
-    static ProcessEngineExtension extension = ProcessEngineExtension.builder().useProcessEngine(engine()).build();
+  @RegisterExtension
+  static ProcessEngineExtension extension = ProcessEngineExtension.builder().useProcessEngine(engine()).build();
 
-    private static ProcessEngine engine() {
-        StandaloneInMemProcessEngineConfiguration configuration = new StandaloneInMemProcessEngineConfiguration();
-        configuration.setExpressionManager(new MockExpressionManager());
-        configuration.setEnforceHistoryTimeToLive(false);
-        configuration.setJdbcUrl("jdbc:h2:mem:loan-approval-test;DB_CLOSE_DELAY=-1");
-        return configuration.buildProcessEngine();
-    }
+  private static ProcessEngine engine() {
+    StandaloneInMemProcessEngineConfiguration configuration = new StandaloneInMemProcessEngineConfiguration();
+    configuration.setExpressionManager(new MockExpressionManager());
+    configuration.setEnforceHistoryTimeToLive(false);
+    configuration.setJdbcUrl("jdbc:h2:mem:loan-approval-test;DB_CLOSE_DELAY=-1");
+    return configuration.buildProcessEngine();
+  }
 
-    @AfterEach
-    void resetMocks() {
-        Mocks.reset();
-    }
+  @AfterEach
+  void resetMocks() {
+    Mocks.reset();
+  }
 
-    @Test
-    @Deployment(resources = "processes/loan-approval.bpmn")
-    void startRunsScoringTriggerAndWaitsForResult() throws Exception {
-        TriggerCreditScoringDelegate delegate = mock(TriggerCreditScoringDelegate.class);
-        Mocks.register("triggerCreditScoringDelegate", delegate);
+  @Test
+  @Deployment(resources = "processes/loan-approval.bpmn")
+  void startRunsScoringTriggerAndWaitsForResult() throws Exception {
+    TriggerCreditScoringActivity delegate = mock(TriggerCreditScoringActivity.class);
+    Mocks.register("triggerCreditScoringActivity", delegate);
 
-        ProcessInstance pi = runtimeService().startProcessInstanceByKey("loan-approval", "app-1");
+    ProcessInstance pi = runtimeService().startProcessInstanceByKey("loan-approval", "app-1");
 
-        assertThat(pi).hasPassed("TriggerCreditScoring").isWaitingAt("WaitScoringResult");
-        verify(delegate).execute(any());
+    assertThat(pi).hasPassed("TriggerCreditScoring").isWaitingAt("WaitScoringResult");
+    verify(delegate).execute(any());
 
-        runtimeService().correlateMessage("ScoringResultReceived", "app-1");
+    runtimeService().correlateMessage("ScoringResultReceived", "app-1");
 
-        assertThat(pi).isEnded();
-    }
+    assertThat(pi).isEnded();
+  }
 }

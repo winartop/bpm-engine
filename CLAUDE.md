@@ -21,11 +21,18 @@ Enterprise Business Process & SLA Orchestration Engine.
 Layered by technical role under `com.bpmengine` (see README "Struktur Repositori"); tests mirror main.
 
 - Entry points: `controller/` (REST), `connector/` (RabbitMQ publishers/listeners), `scheduler/` (`@Scheduled` jobs)
-- Orchestration: `activity/` (BPMN `JavaDelegate`s and listeners)
-- Business logic: `service/` (+ `factory/`, `handlers/`, `validation/` only when needed)
+- Orchestration: `activity/` (BPMN delegates named `*Activity`, extending `BaseActivity`)
+- Business logic: `service/` (interfaces) and `service/impl/` (`*ServiceImpl`) (+ `factory/`, `handlers/`, `validation/` only when needed)
 - Data & integration: `entity/`, `repository/`, `adapter/` (external HTTP clients; + `specification/`, `projection/` only when needed)
-- Support: `dto/`, `mapper/` (when needed), `constant/` (enums), `exception/` (exceptions + `GlobalExceptionHandler`), `config/`, `utils/`
+- Support: `dto/<domain>/request|response/`, `mapper/` (MapStruct), `constant/` (enums and `*Constants`, incl. `ApiPathConstants`), `exception/` (exceptions + `GlobalExceptionHandler`), `config/`, `utils/`
 - Create a package only when it gets its first class. Never put employer or client names in package names or files.
+
+## Code Conventions
+
+- Lombok: `@RequiredArgsConstructor` for injection, `@Getter` on entities (state changes stay in domain methods, no `@Setter`), `@Slf4j` for logging. One annotation per line.
+- Map entity to response with MapStruct; no hand-written field copying.
+- Dynamic filters use JPA `Specification` in `specification/`.
+- Format: Prettier Java, 2 spaces, 120 columns. Run `./mvnw spotless:apply` before `./mvnw verify`.
 
 ## Git Workflow (Strict)
 

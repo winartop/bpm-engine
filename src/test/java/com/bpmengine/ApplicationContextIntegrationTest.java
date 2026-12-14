@@ -15,30 +15,39 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @Import(TestcontainersConfiguration.class)
 class ApplicationContextIntegrationTest {
 
-    @Autowired Flyway flyway;
-    @Autowired JdbcTemplate jdbc;
-    @Autowired ProcessEngine processEngine;
-    @Autowired RabbitTemplate rabbitTemplate;
+  @Autowired
+  Flyway flyway;
 
-    @Test
-    void flywayAppliesAllApplicationMigrations() {
-        assertThat(flyway.info().applied())
-                .extracting(m -> m.getVersion().getVersion())
-                .containsExactly("1", "2", "3", "4");
-        assertThat(flyway.info().pending()).isEmpty();
-    }
+  @Autowired
+  JdbcTemplate jdbc;
 
-    @Test
-    void camundaEngineStartsAndOwnsItsTables() {
-        assertThat(processEngine.getName()).isEqualTo("default");
-        Integer camundaTables = jdbc.queryForObject(
-                "select count(*) from information_schema.tables where table_name like 'act\\_%'", Integer.class);
-        assertThat(camundaTables).isPositive();
-    }
+  @Autowired
+  ProcessEngine processEngine;
 
-    @Test
-    void rabbitMqIsReachable() {
-        Boolean open = rabbitTemplate.execute(channel -> channel.isOpen());
-        assertThat(open).isTrue();
-    }
+  @Autowired
+  RabbitTemplate rabbitTemplate;
+
+  @Test
+  void flywayAppliesAllApplicationMigrations() {
+    assertThat(flyway.info().applied())
+      .extracting(m -> m.getVersion().getVersion())
+      .containsExactly("1", "2", "3", "4");
+    assertThat(flyway.info().pending()).isEmpty();
+  }
+
+  @Test
+  void camundaEngineStartsAndOwnsItsTables() {
+    assertThat(processEngine.getName()).isEqualTo("default");
+    Integer camundaTables = jdbc.queryForObject(
+      "select count(*) from information_schema.tables where table_name like 'act\\_%'",
+      Integer.class
+    );
+    assertThat(camundaTables).isPositive();
+  }
+
+  @Test
+  void rabbitMqIsReachable() {
+    Boolean open = rabbitTemplate.execute(channel -> channel.isOpen());
+    assertThat(open).isTrue();
+  }
 }

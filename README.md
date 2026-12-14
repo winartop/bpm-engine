@@ -81,10 +81,6 @@ sequenceDiagram
 ```text
 bpm-engine/
 ├── .github/workflows/          # CI pipeline (build, unit & integration tests)
-├── docs/                       # Dokumentasi teknis (TRD & User Stories)
-│   ├── TRD.md
-│   ├── SYSTEM_DESIGN.md
-│   └── USER_STORIES.md
 ├── src/
 │   ├── main/
 │   │   ├── java/com/bpmengine/
@@ -93,21 +89,23 @@ bpm-engine/
 │   │   │   ├── connector/      # Publisher & listener RabbitMQ (relay publisher, scoring consumer)
 │   │   │   ├── scheduler/      # Job terjadwal (Outbox Relay, SLA Watchdog)
 │   │   │   │  ── Orkestrasi ──
-│   │   │   ├── activity/       # JavaDelegate & listener yang dipanggil BPMN
+│   │   │   ├── activity/       # *Activity (turunan BaseActivity) yang dipanggil BPMN
 │   │   │   │  ── Logic bisnis ──
-│   │   │   ├── service/        # Inti logic bisnis
+│   │   │   ├── service/        # Interface; implementasi di service/impl/
+│   │   │   ├── mapper/         # MapStruct: entity → response
 │   │   │   │  ── Data & integrasi ──
 │   │   │   ├── entity/         # JPA entity (tabel DB)
 │   │   │   ├── repository/     # Akses DB (Spring Data)
+│   │   │   ├── specification/  # Filter query dinamis (JPA Specification)
 │   │   │   ├── adapter/        # HTTP client ke layanan eksternal (scoring)
 │   │   │   │  ── Pendukung ──
-│   │   │   ├── dto/            # Request & response records
-│   │   │   ├── constant/       # Enum status, aktor, jenis event
+│   │   │   ├── dto/            # Records per domain: request/ dan response/
+│   │   │   ├── constant/       # Enum dan *Constants (path API)
 │   │   │   ├── exception/      # Exception & RFC 7807 handler
 │   │   │   ├── config/         # Konfigurasi & filter (correlation id, RabbitMQ, rate limit)
 │   │   │   └── utils/          # Utilitas (UUIDv7)
 │   │   └── resources/
-│   │       ├── bpmn/           # Definisi proses bisnis (loan-approval.bpmn)
+│   │       ├── processes/      # Definisi proses bisnis (loan-approval.bpmn)
 │   │       ├── db/migration/   # Skrip versi skema Flyway (V1–V4)
 │   │       └── application.yml
 │   └── test/                   # Mengikuti struktur main: unit, BPMN & Testcontainers tests
@@ -121,7 +119,8 @@ bpm-engine/
 ### Prasyarat
 
 - Java 21+
-- Maven 3.9+
+- Maven 3.9+ (atau pakai `./mvnw`)
+- Node.js 20+ (formatter Prettier; `./mvnw verify` gagal jika kode belum diformat, rapikan dengan `./mvnw spotless:apply`)
 - Docker & Docker Compose
 
 ### 1. Clone Repositori & Jalankan Infrastruktur
@@ -197,9 +196,3 @@ Pastikan Docker daemon aktif karena _integration test_ menggunakan **Testcontain
 > export DOCKER_HOST="unix://${HOME}/.colima/default/docker.sock"
 > export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 > ```
-
-## 📄 Dokumentasi Lanjutan
-
-- [System Design (diagram, transaksi, konkurensi, ADR)](docs/SYSTEM_DESIGN.md)
-- [Technical Requirements Document (TRD)](docs/TRD.md)
-- [User Stories & Acceptance Criteria](docs/USER_STORIES.md)

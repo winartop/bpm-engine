@@ -3,7 +3,7 @@
   <bpmn:message id="ScoringResultReceivedMessage" name="ScoringResultReceived"/>
   <bpmn:process id="loan-approval" name="Loan approval" isExecutable="true">
     <bpmn:startEvent id="ApplicationSubmitted" name="Application submitted"/>
-    <bpmn:serviceTask id="TriggerCreditScoring" name="Trigger credit scoring" camunda:delegateExpression="${triggerCreditScoringDelegate}"/>
+    <bpmn:serviceTask id="TriggerCreditScoring" name="Trigger credit scoring" camunda:delegateExpression="${triggerCreditScoringActivity}"/>
     <bpmn:receiveTask id="WaitScoringResult" name="Wait scoring result" messageRef="ScoringResultReceivedMessage"/>
     <bpmn:endEvent id="ApplicationCompleted" name="Application completed"/>
     <bpmn:sequenceFlow id="Flow_1" sourceRef="ApplicationSubmitted" targetRef="TriggerCreditScoring"/>
