@@ -1,0 +1,41 @@
+# Local infrastructure only (PostgreSQL + RabbitMQ). The application runs on the host via ./mvnw spring-boot:run.
+# RabbitMQ topology (exchanges/queues) is declared by the application, not here.
+# Host ports can be overridden, e.g. POSTGRES_PORT=5434 docker compose up -d
+name: bpm-engine
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bpm_engine_db
+      POSTGRES_USER: bpm_user
+      POSTGRES_PASSWORD: bpm_pass
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bpm_user -d bpm_engine_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.4-management-alpine
+    hostname: bpm-rabbitmq   # RabbitMQ stores data per node name; a fixed hostname keeps the volume reusable
+    ports:
+      # 5673/15673 instead of 5672/15672 to avoid clashing with other local RabbitMQ instances
+      - "${RABBITMQ_AMQP_PORT:-5673}:5672"
+      - "${RABBITMQ_UI_PORT:-15673}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
